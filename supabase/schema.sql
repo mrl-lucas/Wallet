@@ -437,4 +437,5 @@ grant execute on function public.ep_join_household(text, text)   to authenticate
 --         puis supabase/migration_categories.sql (catégories personnalisées), et test_rls_categories.sql pour la vérifier.
 --         puis, LOT 1 (sécurité), dans cet ordre : migration_lot1_prive.sql, migration_lot1_index.sql,
 --         migration_lot1_contraintes.sql, migration_lot1_invitation.sql ; puis test_rls_lot1.sql.
+--         puis supabase/migration_epargne_v2.sql (compte global ou suivi par positions).
 -- ---------------------------------------------------------------------

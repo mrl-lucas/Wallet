@@ -376,6 +376,35 @@
     .proj-sentence { font: 500 1.05rem/1.45 var(--font-display); margin: 0 0 12px; }
     .proj-sentence strong { color: var(--space); }
 
+    /* ---------- Épargne v2 : en-tête, familles, lignes dépliables, sections repliées ---------- */
+    .ep-head .ep-total { font: 600 2.2rem/1.1 var(--font-display); font-variant-numeric: tabular-nums lining-nums; margin: 4px 0 2px; }
+    .ep-change { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ep-head .month-cta { margin-top: 14px; }
+    .fam { padding-top: 14px; padding-bottom: 6px; }
+    .fam-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .fam-head h2 { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+    .fam-head .num { font-weight: 700; }
+    .acc-item { border-top: 1px solid var(--border); }
+    .acc-item:first-of-type { border-top: 0; }
+    .acc-item > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; }
+    .acc-item > summary::-webkit-details-marker { display: none; }
+    .acc-item > summary::after { content: '›'; color: var(--muted); font-size: 1.2rem; transition: transform .15s; margin-left: -4px; }
+    .acc-item[open] > summary::after { transform: rotate(90deg); }
+    .acc-main { display: flex; flex-direction: column; min-width: 0; }
+    .acc-extra { font-size: .84rem; font-variant-numeric: tabular-nums; }
+    .acc-body { padding: 0 0 14px; }
+    .pos-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--border); }
+    .pos-row .acc-meta { display: block; }
+    .tag-full { background: color-mix(in srgb, var(--full) 16%, transparent); color: var(--full); }
+    .fold > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold-title { font-weight: 700; display: flex; justify-content: space-between; }
+    .fold-title::after { content: 'Voir ›'; font-weight: 600; font-size: .84rem; color: var(--space); }
+    .fold[open] .fold-title::after { content: 'Replier ‹'; }
+    .fold > summary .proj-sentence { margin: 0; }
+    .help { min-height: 22px; min-width: 22px; padding: 0 6px; border-radius: 99px; font-size: .75rem; line-height: 1;
+            background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); margin-left: 4px; vertical-align: middle; }
+
     /* ---------- Jauges de plafond ---------- */
     .gauge-block { display: block; padding: 0 0 12px; }
     .gauge-top, .gauge-sub { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: .84rem; }
@@ -546,12 +575,23 @@
           <label for="acc-type">Type</label>
           <select id="acc-type"></select>
           <p id="acc-type-hint" class="hint"></p>
+          <div id="acc-tracking-box">
+            <label>Suivi du compte <button type="button" class="help" data-help="tracking" aria-label="Aide : suivi du compte">?</button></label>
+            <div class="seg" role="radiogroup" aria-label="Suivi du compte">
+              <button type="button" role="radio" data-acc-tracking="global">Global (valeur + gain)</button>
+              <button type="button" role="radio" data-acc-tracking="positions">Par positions</button>
+            </div>
+          </div>
           <div class="grid2">
-            <div>
-              <label for="acc-balance">Solde actuel (€)</label>
+            <div id="acc-balance-box">
+              <label for="acc-balance" id="acc-balance-label">Solde actuel (€)</label>
               <input id="acc-balance" inputmode="decimal" autocomplete="off" placeholder="0,00">
             </div>
-            <div>
+            <div id="acc-invested-box">
+              <label for="acc-invested">Investi (€) <button type="button" class="help" data-help="invested" aria-label="Aide : montant investi">?</button></label>
+              <input id="acc-invested" inputmode="decimal" autocomplete="off" placeholder="à renseigner">
+            </div>
+            <div id="acc-monthly-box">
               <label for="acc-monthly">Versement / mois (€)</label>
               <input id="acc-monthly" inputmode="decimal" autocomplete="off" placeholder="0,00">
             </div>
@@ -563,6 +603,12 @@
               <label for="acc-cap">Plafond (€)</label>
               <input id="acc-cap" inputmode="decimal" autocomplete="off" placeholder="aucun">
             </div>
+          </div>
+          <div id="acc-positions-box">
+            <div class="group-head"><span>Positions</span><span>valeur</span></div>
+            <div id="acc-positions"></div>
+            <button type="button" class="btn-small" id="acc-add-position" style="margin-top:8px">+ Ajouter une position</button>
+            <p class="hint">La valeur du compte est la somme de ses positions ; chaque position a son propre versement mensuel.</p>
           </div>
           <p id="acc-msg" class="msg" role="status"></p>
           <button class="btn-primary" type="submit">Enregistrer</button>
@@ -733,7 +779,7 @@
               <input id="hold-quantity" inputmode="decimal" autocomplete="off" placeholder="ex. 25 ou 0,05">
             </div>
             <div>
-              <label for="hold-pru">PRU (€) <span id="hold-opt-p" class="muted small">(facultatif)</span></label>
+              <label for="hold-pru">PRU (€) <button type="button" class="help" data-help="pru" aria-label="Aide : PRU">?</button> <span id="hold-opt-p" class="muted small">(facultatif)</span></label>
               <input id="hold-pru" inputmode="decimal" autocomplete="off" placeholder="ex. 480">
             </div>
             <div id="hold-invested-box">
@@ -748,7 +794,7 @@
           <p class="hint" id="hold-pru-hint">PRU = prix de revient unitaire affiché par Trade Republic. Investi = quantité × PRU (l’un se calcule à partir de l’autre).</p>
 
           <div id="hold-etf-box">
-            <label for="hold-distribution">ETF</label>
+            <label for="hold-distribution">ETF <button type="button" class="help" data-help="capitalisant" aria-label="Aide : capitalisant ou distribuant">?</button></label>
             <select id="hold-distribution">
               <option value="capitalisant">Capitalisant (dividendes réinvestis dans l’ETF)</option>
               <option value="distribuant">Distribuant (dividendes versés)</option>
@@ -1717,6 +1763,62 @@
       const paid = rows.reduce((s, r) => s + c(r.paid), 0);
       return { before: before / 100, after: after / 100, delta: (after - before) / 100, paid: paid / 100, gains: (after - before - paid) / 100 };
     }
+
+    // ---------- Épargne v2 : familles de comptes, valeur et gain d'un compte ----------
+    const FAMILIES = [['disponible', 'Disponible'], ['investi', 'Investi'], ['bloque', 'Bloqué']];
+    const INVEST_FAMILY_TYPES = ['pea', 'cto', 'crypto', 'bourse', 'assurance_vie'];
+    const accountFamily = (type) => (type === 'pee' ? 'bloque' : INVEST_FAMILY_TYPES.includes(type) ? 'investi' : 'disponible');
+    // Mode de suivi : réglage du compte, sinon « positions » s'il a des positions, sinon « global »
+    const trackingOf = (a, hasHoldings) => a.tracking || (hasHoldings ? 'positions' : 'global');
+
+    // État d'un compte : valeur, investi, gain (€ et %). val = valeur de ses positions (valueAccount), seulement
+    // si le compte est suivi par positions. En global : gain = valeur − investi, ou null si l'investi n'est pas connu.
+    function accountState(a, val) {
+      if (val) {
+        return val.complete
+          ? { tracking: 'positions', value: val.value, invested: val.invested, gain: val.pnl, pct: val.pnlPct, monthly: val.monthly }
+          : { tracking: 'positions', value: Number(a.balance) || 0, invested: val.invested, gain: null, pct: null, monthly: val.monthly, missing: true };
+      }
+      const value = Number(a.balance) || 0;
+      const invested = numOrNull(a.invested);
+      const invest = accountFamily(a.type) === 'investi';
+      return { tracking: 'global', value, invested, monthly: Number(a.monthly_contribution) || 0,
+               gain: invest && invested !== null ? value - invested : null,
+               pct: invest && invested ? (value - invested) / invested : null };
+    }
+
+    // Sous-totaux par famille et total (même somme que la liste des comptes)
+    function savingsGroups(accounts, vals = {}) {
+      const c = (x) => Math.round((Number(x) || 0) * 100);
+      const groups = Object.fromEntries(FAMILIES.map(([k, label]) => [k, { key: k, label, totalC: 0, items: [] }]));
+      for (const a of accounts) {
+        const st = accountState(a, vals[a.id]);
+        const g = groups[accountFamily(a.type)];
+        g.items.push({ a, st });
+        g.totalC += c(st.value);
+      }
+      const list = FAMILIES.map(([k]) => ({ ...groups[k], total: groups[k].totalC / 100 }));
+      return { groups: list, total: list.reduce((s, g) => s + g.totalC, 0) / 100 };
+    }
+
+    // Variation de l'en-tête depuis le relevé précédent : dont versements, dont gains / pertes
+    function headerChange({ total, prevTotal, paid = 0 }) {
+      const c = (x) => Math.round((Number(x) || 0) * 100);
+      const deltaC = c(total) - c(prevTotal);
+      return { delta: deltaC / 100, pct: prevTotal > 0 ? deltaC / c(prevTotal) : null, paid: c(paid) / 100, gains: (deltaC - c(paid)) / 100 };
+    }
+
+    // Mise à jour d'un compte en global : valeur + gain € (investi = valeur − gain) ; sans gain saisi,
+    // investi = investi d'avant + versement du mois ; investi inconnu et pas de gain → reste « à renseigner ».
+    function monthGlobal({ investedBefore, contribution = 0, value, gain = null }) {
+      if (value === null || value === undefined || Number.isNaN(value)) return null;
+      if (gain === null && (investedBefore === null || investedBefore === undefined)) {
+        return { value, invested: null, contribution: 0, gain: null, pct: null };
+      }
+      const r = monthPosition({ investedBefore: investedBefore ?? 0, contribution, value, gain });
+      if (r && (investedBefore === null || investedBefore === undefined)) r.contribution = 0;   // 1re saisie : rien de « versé »
+      return r;
+    }
     // </holdings>
 
     // ================== Couche de données ==================
@@ -2324,8 +2426,8 @@
       return `<div class="month-cta">
         ${!close && day <= 5 ? `<ul class="alerts" style="margin-bottom:10px"><li class="warn">Nous sommes le ${day} :
           pense à mettre à jour ${month} (valeurs Trade Republic, versements, soldes).</li></ul>` : ''}
-        <button type="button" class="btn-primary" data-action="open-month" style="margin-top:0">
-          ${close ? `${month} validé ✓ · modifier` : `Mettre à jour mon mois (${month})`}</button>
+        <button type="button" class="btn-primary" data-action="open-month" style="margin-top:0">Mettre à jour</button>
+        <p class="hint" style="text-align:center">${close ? `${month} validé ✓ — tu peux encore corriger` : `${month} pas encore mis à jour`}</p>
       </div>`;
     }
 
@@ -2388,14 +2490,17 @@
         .map((symbol) => ({ asset_type: 'etf', symbol }));
       const wanted = [...auto, ...tracked];
       const prices = wanted.length ? await Prices.get(wanted, { force }) : {};
-      const vals = {};
+      const vals = {}, hiddenVals = {};
       for (const a of accounts) {
         const hs = holdings.filter((h) => h.account_id === a.id);
-        if (hs.length) vals[a.id] = { ...valueAccount(hs, prices), holdings: hs };
+        if (!hs.length) continue;
+        const v = { ...valueAccount(hs, prices), holdings: hs };
+        // Compte passé en « global » : ses positions sont conservées mais n'entrent plus dans sa valeur
+        if (trackingOf(a, true) === 'positions') vals[a.id] = v; else hiddenVals[a.id] = v;
       }
       const real = accounts.map((a) => (vals[a.id] && vals[a.id].complete
         ? { ...a, balance: vals[a.id].value, stored_balance: a.balance } : a));
-      return { accounts: real, vals, prices, holdings };
+      return { accounts: real, vals, hiddenVals, prices, holdings };
     }
 
     // ================== Onglet Épargne ==================
@@ -2438,7 +2543,8 @@
     if (window.Chart) Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 
     const Savings = {
-      root: null, accounts: [], snapshots: [], plan: null, vals: {}, returnMode: 'manuel', editingHolding: null, showDetail: false,
+      root: null, accounts: [], snapshots: [], plan: null, vals: {}, hiddenVals: {}, returnMode: 'manuel', editingHolding: null, showDetail: false,
+      openRows: new Set(), folds: {},
       realEuros: (() => { try { return localStorage.getItem('ep_real_euros') === '1'; } catch (e) { return false; } })(),
       horizon: 10,                          // années affichées sur le graphique
       extra: { accountId: null, amount: 0 }, // effort simulé (jamais enregistré)
@@ -2455,6 +2561,7 @@
           this.forcePrices = false;
           const accounts = real.accounts;
           this.vals = real.vals;
+          this.hiddenVals = real.hiddenVals || {};
           this.prices = real.prices;
           const [snapshots, plan, closes] = await Promise.all([
             accounts.length
@@ -2474,6 +2581,15 @@
       },
 
       bind(root) {
+        // Lignes dépliables et sections repliées : on garde leur état d'un affichage à l'autre
+        root.addEventListener('toggle', (e) => {
+          const d = e.target;
+          if (d.matches && d.matches('.acc-item')) { if (d.open) this.openRows.add(d.dataset.id); else this.openRows.delete(d.dataset.id); }
+          if (d.matches && d.matches('[data-fold]')) {
+            this.folds[d.dataset.fold] = d.open;
+            if (d.dataset.fold === 'proj' && d.open && this.chart) this.chart.resize();
+          }
+        }, true);
         root.addEventListener('click', (e) => {
           const el = e.target.closest('[data-action], [data-horizon]');
           if (!el) return;
@@ -2534,56 +2650,31 @@
             `<button type="button" class="btn-primary" data-action="add-account">${tab.cta}</button>`);
           return;
         }
-        const total = sumBy(this.accounts, (a) => a.balance);
-        const monthly = sumBy(this.accounts, (a) => a.monthly_contribution);
-        const last = this.lastSnapshot();
-        const thisMonth = isoMonth(monthStart());
-        const doneThisMonth = this.snapshots.some((s) => s.month === thisMonth);
-        const historyMonths = new Set(this.snapshots.map((s) => s.month)).size;
+        const { groups, total } = savingsGroups(this.accounts, this.vals);
+        const head = this.headerInfo(total);
+        const sign = (x) => (x < 0 ? '−' : '+');
 
         this.root.innerHTML = `
-          ${monthCtaHTML(this.monthClose)}
-          <div class="kpis">
-            <div class="kpi">
-              <div class="kpi-label">Épargne totale</div>
-              <div class="kpi-value num">${money(total)}</div>
-              <div class="kpi-label">${this.accounts.length} compte${this.accounts.length > 1 ? 's' : ''}</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Versements / mois</div>
-              <div class="kpi-value num">${money(monthly)}</div>
-              <div class="kpi-label">soit ${fmtEUR0.format(monthly * 12)} / an</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-label">Dernier relevé</div>
-              <div class="kpi-value ${last ? '' : 'is-empty'}">${last ? fmtMonthShort.format(parseMonth(last.month)) : '—'}</div>
-              <div class="kpi-label">${last ? 'le ' + fmtDate.format(new Date(last.created_at)) : 'aucun pour l’instant'}</div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-head">
-              <h2>Comptes</h2>
-              <button type="button" class="btn-small" data-action="add-account">+ Ajouter</button>
-            </div>
-            <ul class="acc-list">${this.accounts.map((a) => this.accountRow(a)).join('')}</ul>
-            <div class="acc-total"><span>Total</span><span class="num">${money(total)}</span></div>
-            <button type="button" class="btn-ghost w100" data-action="snapshot" style="margin-top:12px">
-              ${doneThisMonth ? `Mettre à jour le relevé de ${fmtMonth.format(monthStart())}` : 'Relever les soldes du mois'}
-            </button>
-            <p class="hint">${last
-              ? `Dernier relevé : ${fmtMonth.format(parseMonth(last.month))}, enregistré le ${fmtDate.format(new Date(last.created_at))}. Historique : ${historyMonths} mois.`
-              : 'Relève tes soldes une fois par mois : ils dessinent la courbe du réel sur le graphique.'}</p>
+          <div class="card ep-head">
+            <div class="kpi-label">${state.space === 'perso' ? 'Mon épargne' : 'Épargne commune'}</div>
+            <div class="ep-total num">${money(total)}</div>
+            ${head ? `<div class="ep-change ${head.delta < 0 ? 'neg' : 'pos'}">${sign(head.delta)}${money(Math.abs(head.delta))} ${head.label}${head.pct !== null
+                ? ` (${sign(head.delta)}${fmtPercent.format(Math.abs(head.pct))})` : ''}</div>
+              <div class="muted small">dont ${money(head.paid)} versés et <span class="${head.gains < 0 ? 'neg' : 'pos'}">${sign(head.gains)}${money(Math.abs(head.gains))}</span> de gains / pertes</div>`
+              : '<div class="muted small">Fais ta première mise à jour : la variation de chaque mois s’affichera ici.</div>'}
+            ${monthCtaHTML(this.monthClose)}
             <p id="savings-msg" class="msg" role="status"></p>
           </div>
 
-          ${this.holdingsHTML()}
+          ${groups.filter((g) => g.items.length).map((g) => `
+            <section class="card fam">
+              <div class="fam-head"><h2>${g.label}</h2><span class="num">${money(g.total)}</span></div>
+              ${g.items.map(({ a, st }) => this.accountItem(a, st)).join('')}
+            </section>`).join('')}
+          <button type="button" class="btn-ghost w100" data-action="add-account" style="margin-top:12px">+ Ajouter un compte</button>
 
-          ${this.historyHTML()}
-
-          <div class="card">
-            <h2>Projection</h2>
-            <p id="proj-sentence" class="proj-sentence"></p>
+          <details class="card fold" data-fold="proj" ${this.folds.proj ? 'open' : ''}>
+            <summary><span class="fold-title">Projection</span><span id="proj-sentence" class="proj-sentence"></span></summary>
             <div class="seg" role="radiogroup" aria-label="Horizon">
               ${HORIZONS.map((y) => `<button type="button" role="radio" data-horizon="${y}" aria-checked="${y === this.horizon}">${years(y)}</button>`).join('')}
             </div>
@@ -2618,13 +2709,84 @@
                 La courbe « versements seuls » montre ce que tu aurais sans aucun rendement.</p>
             </div>
             ${this.hasRisk() ? '<p class="hint"><strong>Valeur indicative, rendements passés non garantis.</strong></p>' : ''}
-          </div>
+          </details>
 
-          <div class="card">
-            <h2>Alertes</h2>
-            <ul id="savings-alerts" class="alerts"></ul>
-          </div>`;
+          <details class="card fold" data-fold="alerts" ${this.folds.alerts ? 'open' : ''}>
+            <summary><span class="fold-title">Alertes</span><span id="alerts-summary" class="muted"></span></summary>
+            <ul id="savings-alerts" class="alerts" style="margin-top:12px"></ul>
+          </details>
+
+          ${this.historyHTML()}`;
         this.updateProjection();
+      },
+
+      // En-tête : variation depuis le relevé précédent, dont versements et gains / pertes
+      headerInfo(total) {
+        const thisMonth = isoMonth(monthStart());
+        const ids = new Set(this.accounts.map((a) => a.id));
+        const byMonth = new Map();
+        for (const sn of this.snapshots) if (ids.has(sn.account_id)) byMonth.set(sn.month, (byMonth.get(sn.month) || 0) + Number(sn.balance));
+        const months = [...byMonth.keys()].sort();
+        if (this.monthClose) {
+          // Mois validé : variation depuis le mois précédent, versements du mois validé
+          const prev = months.filter((m) => m < thisMonth).pop();
+          if (!prev) return null;
+          const s = (this.monthClose.summary || {});
+          return { ...headerChange({ total, prevTotal: byMonth.get(prev), paid: s.paid || 0 }), label: 'ce mois-ci' };
+        }
+        // Mois pas encore validé : depuis le dernier relevé (pas de versement enregistré depuis)
+        const last = months.pop();
+        if (!last) return null;
+        return { ...headerChange({ total, prevTotal: byMonth.get(last), paid: 0 }),
+                 label: `depuis le relevé de ${fmtMonth.format(parseMonth(last))}` };
+      },
+
+      // Solde relevé d'un compte le mois précédent (pour « +X € ce mois »)
+      prevBalance(id) {
+        const thisMonth = isoMonth(monthStart());
+        const sn = this.snapshots.filter((x) => x.account_id === id && x.month < thisMonth).sort((x, y) => y.month.localeCompare(x.month))[0];
+        return sn ? Number(sn.balance) : null;
+      },
+
+      accountItem(a, st) {
+        const info = typeInfo(a.type);
+        const v = this.vals[a.id];
+        const sign = (x) => (x < 0 ? '−' : '+');
+        const g = capGaugeFor(a, v);
+        let extra = '';
+        if (accountFamily(a.type) === 'investi') {
+          extra = st.gain === null
+            ? `<span class="muted">${st.missing ? 'valeur manquante' : 'gain : à renseigner'}</span>`
+            : `<span class="${st.gain < 0 ? 'neg' : 'pos'}">${sign(st.gain)}${money(Math.abs(st.gain))}${st.pct !== null ? ` (${sign(st.gain)}${fmtGainPct.format(Math.abs(st.pct))})` : ''}</span>`;
+        } else if (g && g.full) {
+          extra = '<span class="tag tag-full">plein</span>';
+        } else {
+          const prev = this.prevBalance(a.id);
+          if (prev !== null) extra = `<span class="${st.value - prev < 0 ? 'neg' : 'muted'}">${sign(st.value - prev)}${money(Math.abs(st.value - prev))} ce mois</span>`;
+        }
+        if (accountFamily(a.type) === 'investi' && g && g.full) extra += ' <span class="tag tag-full">plein</span>';
+        const lastSn = this.snapshots.filter((x) => x.account_id === a.id).sort((x, y) => y.month.localeCompare(x.month))[0];
+        const positions = v ? v.lines.map((l) => `
+          <div class="pos-row"><span>${esc(l.h.label || l.h.symbol)}<span class="acc-meta">${priceMode(l.h) === 'auto' ? 'prix automatique' : 'valeur Trade Republic'}${l.estimate ? ' · estimation' : ''}</span></span>
+            <span class="line-amount">${l.value === null ? '—' : money(l.value)}${l.pnl === null ? '' : `<span class="delta ${l.pnl >= 0 ? 'pos' : 'neg'}">${sign(l.pnl)}${money(Math.abs(l.pnl))}${l.pnlPct === null ? '' : ` (${sign(l.pnl)}${fmtGainPct.format(Math.abs(l.pnlPct))})`}</span>`}</span></div>`).join('') : '';
+        return `
+          <details class="acc-item" data-id="${a.id}" ${this.openRows.has(a.id) ? 'open' : ''}>
+            <summary>
+              <span class="acc-main"><span class="acc-name">${esc(a.name)}</span><span class="acc-extra">${extra}</span></span>
+              <span class="acc-bal">${money(st.value)}</span>
+            </summary>
+            <div class="acc-body">
+              ${positions ? `<div class="group-head"><span>Positions</span><span>valeur · gain</span></div>${positions}` : ''}
+              ${st.tracking === 'global' && accountFamily(a.type) === 'investi' ? `<div class="kv"><span>Investi</span><span>${st.invested === null ? 'à renseigner' : money(st.invested)}</span></div>` : ''}
+              ${gaugeHTML(a, v)}
+              <div class="kv"><span>Versement mensuel</span><span>${money(st.monthly)}${v ? ' (positions)' : ''}</span></div>
+              ${!v ? `<div class="kv"><span>Taux / rendement estimé</span><span>${fmtPct(a.annual_rate)}</span></div>` : ''}
+              <div class="kv"><span>Dernier relevé</span><span>${lastSn ? `${money(lastSn.balance)} · ${fmtMonth.format(parseMonth(lastSn.month))}` : 'aucun'}</span></div>
+              ${info.locked ? '<p class="hint">PEE : sommes bloquées 5 ans (sauf déblocage anticipé).</p>' : ''}
+              ${info.peaRule ? '<p class="hint">PEA : un retrait avant 5 ans fait perdre l’avantage fiscal.</p>' : ''}
+              <button type="button" class="btn-ghost w100" data-action="edit-account" data-id="${a.id}">Modifier le compte</button>
+            </div>
+          </details>`;
       },
 
       accountRow(a) {
@@ -2833,6 +2995,11 @@
           Les marchés peuvent baisser plusieurs années de suite : la projection n’est pas une garantie.`]);
 
         $('savings-alerts').innerHTML = items.map(([kind, html]) => `<li class="${kind}">${html}</li>`).join('');
+        const warns = items.filter(([kind]) => kind === 'warn');
+        const plain = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
+        $('alerts-summary').textContent = warns.length
+          ? `${warns.length} point${warns.length > 1 ? 's' : ''} à regarder : ${plain(warns[0][1]).slice(0, 90)}${plain(warns[0][1]).length > 90 ? '…' : ''}`
+          : `${items.length} information${items.length > 1 ? 's' : ''}, rien d’urgent`;
       },
 
       // ---------- Formulaire ajout / modification ----------
@@ -2847,10 +3014,61 @@
         $('acc-cap').value = acc ? numToInput(acc.cap) : '';
         $('acc-delete').hidden = !acc;
         this.prevType = $('acc-type').value;
-        $('acc-type-hint').textContent = typeInfo(this.prevType).hint
-          + (acc && this.vals[acc.id] ? ' Le solde affiché vient de tes positions ; les versements mensuels se règlent sur chaque position.' : '');
+        $('acc-type-hint').textContent = typeInfo(this.prevType).hint;
+        // Suivi : réglage du compte, sinon « positions » s'il a des positions ; nouveau compte investi : global (plus simple)
+        const hasHoldings = !!(acc && (this.vals[acc.id] || this.hiddenVals[acc.id]));
+        this.formTracking = acc ? trackingOf(acc, hasHoldings) : 'global';
+        $('acc-invested').value = acc ? numToInput(acc.invested) : '';
+        this.syncAccountForm();
         setMsg($('acc-msg'), '');
         $('account-dialog').showModal();
+      },
+
+      // Affiche les champs utiles selon le type et le mode de suivi
+      syncAccountForm() {
+        const invest = accountFamily($('acc-type').value) === 'investi';
+        const positions = invest && this.formTracking === 'positions';
+        document.querySelectorAll('[data-acc-tracking]').forEach((b) => b.setAttribute('aria-checked', b.dataset.accTracking === this.formTracking));
+        $('acc-tracking-box').hidden = !invest;
+        $('acc-balance-box').hidden = positions;
+        $('acc-balance-label').textContent = invest ? 'Valeur actuelle (€)' : 'Solde actuel (€)';
+        $('acc-invested-box').hidden = !invest || positions;
+        $('acc-monthly-box').hidden = positions;
+        $('acc-positions-box').hidden = !positions;
+        if (positions) {
+          const acc = this.editing;
+          const v = acc && (this.vals[acc.id] || this.hiddenVals[acc.id]);
+          $('acc-positions').innerHTML = !acc ? '<p class="muted small">Enregistre d’abord le compte, puis ajoute ses positions.</p>'
+            : v && v.lines.length ? v.lines.map((l) => `
+              <div class="pos-row"><span>${esc(l.h.label || l.h.symbol)}<span class="acc-meta">${money(l.invested)} investis</span></span>
+                <span class="line-amount">${l.value === null ? '—' : money(l.value)}
+                  <span><button type="button" class="link-btn" data-pos-edit="${l.h.id}">Modifier</button> ·
+                  <button type="button" class="link-btn" data-pos-remove="${l.h.id}">Supprimer</button></span></span></div>`).join('')
+            : '<p class="muted small">Aucune position pour l’instant.</p>';
+          $('acc-add-position').hidden = !acc;
+        }
+      },
+
+      // Global ↔ positions : rien n'est supprimé (en global, les positions sont gardées mais masquées)
+      setFormTracking(mode) {
+        const acc = this.editing;
+        const v = acc && (this.vals[acc.id] || this.hiddenVals[acc.id]);
+        if (mode === 'global' && v && v.complete) {
+          if ($('acc-balance').value.trim() === '' || this.formTracking === 'positions') $('acc-balance').value = numToInput(Math.round(v.value * 100) / 100);
+          if ($('acc-invested').value.trim() === '') $('acc-invested').value = numToInput(Math.round(v.invested * 100) / 100);
+        }
+        this.formTracking = mode;
+        this.syncAccountForm();
+      },
+
+      async removePosition(id) {
+        const acc = this.editing;
+        const h = Object.values({ ...this.vals, ...this.hiddenVals }).flatMap((v) => v.holdings).find((x) => x.id === id);
+        if (!h || !await askConfirm(`Supprimer la position ${h.label || h.symbol} ?`)) return;
+        try { await db.remove('ep_holdings', id); }
+        catch (err) { return setMsg($('acc-msg'), frError(err)); }
+        await remountAll();
+        this.openForm(this.accounts.find((a) => a.id === acc.id));
       },
 
       // Pré-remplit taux et plafond selon le type (Livret A : 1,7 % et 22 950 €), toujours modifiables.
@@ -2869,6 +3087,7 @@
         if (type !== 'autre' && (!name || Object.values(ACCOUNT_TYPES).some((t) => t.label === name))) $('acc-name').value = info.label;
         $('acc-type-hint').textContent = info.hint;
         this.prevType = type;
+        this.syncAccountForm();
       },
 
       async save(form) {
@@ -2886,6 +3105,19 @@
         if (row.monthly_contribution < 0) return setMsg(msg, 'Le versement mensuel doit être positif.');
         if (row.cap !== null && row.cap <= 0) return setMsg(msg, 'Le plafond doit être positif (ou vide).');
         if (Math.abs(row.annual_rate) > 100) return setMsg(msg, 'Taux en % : écris 1,7 pour 1,7 %.');
+        // Mode de suivi (comptes investis) ; « par positions » : valeur et versements viennent des positions
+        const invest = accountFamily(row.type) === 'investi';
+        row.tracking = invest ? this.formTracking : 'global';
+        if (invest && row.tracking === 'global') {
+          const raw = $('acc-invested').value.trim();
+          const inv = raw === '' ? null : parseAmount(raw);
+          if (raw !== '' && (inv === null || inv < 0)) return setMsg(msg, 'Montant investi illisible (ou laisse vide : « à renseigner »).');
+          row.invested = inv;
+        }
+        if (row.tracking === 'positions' && this.editing) {
+          delete row.balance;                // la valeur stockée est remise à jour au relevé
+          delete row.monthly_contribution;   // les versements sont sur chaque position
+        }
         await withBusy(form, async () => {
           try {
             if (this.editing) await db.update('ep_accounts', this.editing.id, row);
@@ -2959,7 +3191,7 @@
       },
 
       openHolding(id, accountId) {
-        const h = id ? Object.values(this.vals).flatMap((v) => v.holdings).find((x) => x.id === id) : null;
+        const h = id ? Object.values({ ...this.vals, ...this.hiddenVals }).flatMap((v) => v.holdings).find((x) => x.id === id) : null;
         const acc = this.accounts.find((a) => a.id === (h ? h.account_id : accountId));
         this.editingHolding = { h, acc };
         const type = h ? h.asset_type : (acc.type === 'crypto' ? 'crypto' : 'etf');
@@ -3084,9 +3316,11 @@
           return `<tr><td>${fmtMonthShort.format(parseMonth(m))}</td>
             <td class="total">${fmtEUR0.format(totalOf(m))}${prev ? delta(totalOf(m) - totalOf(prev)) : ''}</td>${cells}</tr>`;
         }).reverse();
+        const last = this.lastSnapshot();
         return `
-          <div class="card">
-            <h2>Historique des relevés</h2>
+          <details class="card fold" data-fold="history" ${this.folds.history ? 'open' : ''}>
+            <summary><span class="fold-title">Historique des relevés</span>
+              <span class="muted">${months.length} mois relevé${months.length > 1 ? 's' : ''}${last ? `, dernier le ${fmtDate.format(new Date(last.created_at))}` : ''}</span></summary>
             <div class="table-scroll">
               <table class="hist-table">
                 <thead><tr><th>Mois</th><th>Total</th>${this.accounts.map((a) => `<th>${esc(a.name)}</th>`).join('')}</tr></thead>
@@ -3094,7 +3328,7 @@
               </table>
             </div>
             <p class="hint">Évolution par rapport au relevé du mois précédent. Touche un montant pour le corriger ou le supprimer.</p>
-          </div>`;
+          </details>`;
       },
 
       openSnap(accountId, month) {
@@ -3136,120 +3370,136 @@
       // repart de cet état, les versements ne sont donc jamais comptés deux fois.
       monthBefore() {
         if (this.monthClose && this.monthClose.details && this.monthClose.details.accounts) return this.monthClose.details;
-        const thisMonth = isoMonth(monthStart());
-        const prevSnap = (id) => this.snapshots.filter((sn) => sn.account_id === id && sn.month < thisMonth)
-          .sort((x, y) => y.month.localeCompare(x.month))[0];
         const details = { accounts: {}, holdings: {} };
         for (const a of this.accounts) {
           const v = this.vals[a.id];
-          const snap = prevSnap(a.id);
-          details.accounts[a.id] = { balance: Number(a.stored_balance ?? a.balance) || 0,
-                                     value: snap ? Number(snap.balance) : Number(a.balance) || 0 };
+          const prev = this.prevBalance(a.id);
+          details.accounts[a.id] = { balance: Number(a.stored_balance ?? a.balance) || 0, invested: numOrNull(a.invested),
+                                     value: prev !== null ? prev : Number(a.balance) || 0 };
           if (v) for (const h of v.holdings) details.holdings[h.id] = { invested: holdingInvested(h), quantity: numOrNull(h.quantity) };
         }
         return details;
+      },
+
+      // Comptes dans l'ordre de la liste (Disponible, Investi, Bloqué)
+      orderedAccounts() {
+        return savingsGroups(this.accounts, this.vals).groups.flatMap((g) => g.items.map((x) => x.a));
       },
 
       openMonth() {
         if (!this.accounts.length) return notify('Ajoute d’abord un compte dans Épargne.');
         const before = this.monthBefore();
         const closed = !!this.monthClose;
-        const saved = closed ? this.monthClose.details.inputs || {} : {};
         const lines = Object.values(this.vals).flatMap((v) => v.lines);
         const r2 = (x) => Math.round(x * 100) / 100;
+        const valueGain = (id, value, gain, hint) => `
+          <div class="grid2">
+            <div><label for="m-v-${id}">Valeur (€)</label>
+              <input id="m-v-${id}" data-m="value" inputmode="decimal" autocomplete="off" value="${value === null ? '' : numToInput(r2(value))}"></div>
+            <div><label for="m-g-${id}">Gain (€)</label>
+              <input id="m-g-${id}" data-m="gain" inputmode="text" autocomplete="off" placeholder="${hint}" value="${gain === null ? '' : numToInput(r2(gain))}"></div>
+          </div>
+          <span class="month-calc" data-m-out></span>`;
         $('month-title').textContent = `Mettre à jour ${fmtMonth.format(monthStart())}`;
         $('month-intro').textContent = closed
           ? 'Ce mois est déjà validé : tes corrections remplacent la validation précédente, sans doubler les versements.'
-          : 'Recopie ce que tu lis dans Trade Republic et sur tes comptes. Les versements prévus sont déjà comptés : corrige-les si besoin.';
-        $('month-list').innerHTML = this.accounts.map((a) => {
+          : 'Recopie ce que tu lis dans Trade Republic et sur tes comptes (une perte : « - »). Les versements prévus sont déjà comptés.';
+        $('month-list').innerHTML = this.orderedAccounts().map((a) => {
           const v = this.vals[a.id];
-          if (!v) {
-            const b = before.accounts[a.id] || { balance: Number(a.balance) || 0 };
-            const prefill = closed ? Number(a.stored_balance ?? a.balance) : b.balance + (Number(a.monthly_contribution) || 0);
-            return `<div class="month-row" data-month-account="${a.id}">
-              <div class="cat-top"><span class="cat-name">${esc(a.name)}</span><span class="muted small">${typeInfo(a.type).label}</span></div>
-              <label for="m-bal-${a.id}">Solde (${money(b.balance)} + ${money(a.monthly_contribution)} prévus)</label>
-              <input id="m-bal-${a.id}" data-m="balance" inputmode="decimal" autocomplete="off" value="${numToInput(r2(prefill))}">
-              <span class="month-calc" data-m-out></span>
-            </div>`;
-          }
-          return `<div class="month-row"><div class="cat-top"><span class="cat-name">${esc(a.name)}</span><span class="muted small">${typeInfo(a.type).label}</span></div>
-            ${v.holdings.map((h) => {
+          const st = accountState(a, v);
+          const b = before.accounts[a.id] || { balance: Number(a.balance) || 0, invested: numOrNull(a.invested) };
+          const head = `<div class="cat-top"><span class="cat-name">${esc(a.name)}</span><span class="muted small">${typeInfo(a.type).label}</span></div>`;
+          // Compte suivi par positions : une carte par position
+          if (v) {
+            return `<div class="month-row">${head}${v.holdings.map((h) => {
               const hb = before.holdings[h.id] || { invested: holdingInvested(h), quantity: numOrNull(h.quantity) };
-              const inp = saved[h.id] || {};
-              const contribution = inp.contribution ?? (Number(h.monthly_contribution) || 0);
+              const contribution = Number(h.monthly_contribution) || 0;
               const l = lines.find((x) => x.h.id === h.id) || {};
               if (priceMode(h) === 'saisie') {
                 const value = closed ? Number(h.manual_value) : (l.value ?? Number(h.manual_value));
+                const invested = closed ? holdingInvested(h) : hb.invested + contribution;
                 return `<div class="month-row" data-month-holding="${h.id}" data-kind="saisie">
-                  <span class="muted small">${esc(h.label || h.symbol)} · investi avant ${money(hb.invested)}</span>
-                  <div class="grid2">
-                    <div><label for="m-c-${h.id}">Versé ce mois (€)</label>
-                      <input id="m-c-${h.id}" data-m="contribution" inputmode="decimal" autocomplete="off" value="${numToInput(contribution)}"></div>
-                    <div><label for="m-v-${h.id}">Valeur Trade Republic (€)</label>
-                      <input id="m-v-${h.id}" data-m="value" inputmode="decimal" autocomplete="off" value="${numToInput(r2(value))}"></div>
-                    <div data-m-gainbox hidden><label for="m-g-${h.id}">Gain € Trade Republic</label>
-                      <input id="m-g-${h.id}" data-m="gain" inputmode="text" autocomplete="off" placeholder="ex. 168,27 ou -50"></div>
-                  </div>
-                  <button type="button" class="link-btn" data-m-toggle>saisir le gain € à la place</button>
-                  <span class="month-calc" data-m-out></span>
-                </div>`;
+                  <span class="muted small">${esc(h.label || h.symbol)} · investi avant ${money(hb.invested)}${contribution ? ` + ${money(contribution)} ce mois` : ''}</span>
+                  ${valueGain(h.id, value, value - invested, 'ex. 168,27 ou -50')}</div>`;
               }
               const p = this.prices && this.prices[priceKey(h)];
               return `<div class="month-row" data-month-holding="${h.id}" data-kind="auto" data-price="${p && Number.isFinite(p.eur) ? p.eur : ''}">
-                <span class="muted small">${esc(h.label || h.symbol)} · prix automatique · investi avant ${money(hb.invested)}</span>
-                <div class="grid2">
-                  <div><label for="m-c-${h.id}">Versé ce mois (€)</label>
-                    <input id="m-c-${h.id}" data-m="contribution" inputmode="decimal" autocomplete="off" value="${numToInput(contribution)}"></div>
-                  <div><label for="m-q-${h.id}">Quantité totale (facultatif)</label>
-                    <input id="m-q-${h.id}" data-m="quantity" inputmode="decimal" autocomplete="off"
-                      placeholder="${hb.quantity === null ? '—' : numToInput(hb.quantity)}" value="${inp.quantity !== undefined && inp.quantity !== null ? numToInput(inp.quantity) : ''}"></div>
-                </div>
-                <span class="month-calc" data-m-out></span>
-              </div>`;
+                <span class="muted small">${esc(h.label || h.symbol)} · prix automatique, rien à saisir${contribution ? ` · ${money(contribution)} versés ce mois` : ''}</span>
+                <span class="month-calc" data-m-out></span></div>`;
             }).join('')}</div>`;
+          }
+          // Compte investi en global : valeur + gain € du compte
+          if (accountFamily(a.type) === 'investi') {
+            const value = Number(a.balance) || 0;
+            const invested = closed ? numOrNull(a.invested) : (b.invested === null ? null : b.invested + st.monthly);
+            return `<div class="month-row" data-month-global="${a.id}">${head}
+              <span class="muted small">${b.invested !== null ? `investi avant ${money(b.invested)}${st.monthly ? ` + ${money(st.monthly)} ce mois` : ''}`
+                : closed && numOrNull(a.invested) !== null ? `investi ${money(a.invested)} (calculé à ta 1re saisie du gain)`
+                : 'Investi : à renseigner — copie le gain € de Trade Republic pour le connaître'}</span>
+              ${valueGain(a.id, value, invested === null ? null : value - invested, b.invested === null ? 'gain € de Trade Republic' : 'ex. 168,27 ou -50')}</div>`;
+          }
+          // Livret, compte courant, PEE : solde précédent + versement prévu
+          const prefill = closed ? Number(a.stored_balance ?? a.balance) : b.balance + (Number(a.monthly_contribution) || 0);
+          return `<div class="month-row" data-month-account="${a.id}">${head}
+            <label for="m-bal-${a.id}">Solde (${money(b.balance)} + ${money(a.monthly_contribution)} prévus)</label>
+            <input id="m-bal-${a.id}" data-m="balance" inputmode="decimal" autocomplete="off" value="${numToInput(r2(prefill))}">
+            <span class="month-calc" data-m-out></span></div>`;
         }).join('');
         setMsg($('month-msg'), '');
         this.updateMonth();
         $('month-dialog').showModal();
       },
 
-      // Lit l'écran, calcule chaque ligne et le résumé. Renvoie null (avec message) si une saisie est illisible.
+      // Lit l'écran, calcule chaque carte et le résumé. Une saisie illisible donne un message.
       collectMonth({ show = true } = {}) {
         const before = this.monthBefore();
         const num = (el) => { const raw = el ? el.value.trim() : ''; return raw === '' ? null : parseAmount(raw); };
         const sign = (x) => (x < 0 ? '−' : '+');
-        const out = { holdings: [], accounts: [], rows: [], error: null };
+        const gainText = (res) => res.gain === null ? `Investi ${res.invested === null ? 'à renseigner' : money(res.invested)}`
+          : `Investi ${money(res.invested)} · gain <span class="${res.gain < 0 ? 'neg' : 'pos'}">${sign(res.gain)}${money(Math.abs(res.gain))}
+             (${sign(res.gain)}${fmtGainPct.format(Math.abs(res.pct) / 100)})</span>`;
+        const out = { holdings: [], globals: [], accounts: [], rows: [], error: null };
         const perAccount = {};
+        const allH = Object.values(this.vals).flatMap((v) => v.holdings);
         for (const row of $('month-list').querySelectorAll('[data-month-holding]')) {
           const id = row.dataset.monthHolding;
-          const h = Object.values(this.vals).flatMap((v) => v.holdings).find((x) => x.id === id);
+          const h = allH.find((x) => x.id === id);
           const hb = before.holdings[id] || { invested: holdingInvested(h), quantity: numOrNull(h.quantity) };
-          const contribution = num(row.querySelector('[data-m=contribution]')) ?? 0;
-          let res, value;
+          const contribution = Number(h.monthly_contribution) || 0;
+          let res;
           if (row.dataset.kind === 'saisie') {
-            const gainBox = row.querySelector('[data-m-gainbox]');
-            const gain = gainBox.hidden ? null : num(row.querySelector('[data-m=gain]'));
-            value = num(row.querySelector('[data-m=value]'));
-            res = monthPosition({ investedBefore: hb.invested, contribution, value, gain: gainBox.hidden ? null : gain });
-            if (!res || (!gainBox.hidden && gain === null)) { out.error = out.error || `${h.label || h.symbol} : valeur ou gain illisible.`; continue; }
+            const value = num(row.querySelector('[data-m=value]'));
+            const gainEl = row.querySelector('[data-m=gain]');
+            const gain = num(gainEl);
+            res = monthPosition({ investedBefore: hb.invested, contribution, value, gain });
+            if (!res || (gainEl.value.trim() !== '' && gain === null)) { out.error = out.error || `${h.label || h.symbol} : valeur ou gain illisible.`; continue; }
           } else {
-            const q = num(row.querySelector('[data-m=quantity]'));
-            const quantity = q ?? hb.quantity;
+            // Prix automatique : la quantité reste, le versement du mois s'ajoute à l'investi
             const price = Number(row.dataset.price);
             const investedC = Math.round(hb.invested * 100) + Math.round(contribution * 100);
-            value = Number.isFinite(price) && price > 0 && quantity ? quantity * price : null;
-            res = { value, invested: investedC / 100, contribution, quantity, gain: value === null ? null : value - investedC / 100 };
+            const value = Number.isFinite(price) && price > 0 && hb.quantity ? hb.quantity * price : null;
+            res = { value, invested: investedC / 100, contribution, quantity: hb.quantity,
+                    gain: value === null ? null : value - investedC / 100 };
             res.pct = res.gain === null || investedC <= 0 ? null : res.gain / (investedC / 100) * 100;
           }
           out.holdings.push({ id, h, res });
           perAccount[h.account_id] = perAccount[h.account_id] || { after: 0, paid: 0 };
           perAccount[h.account_id].after += res.value ?? 0;
           perAccount[h.account_id].paid += res.contribution;
-          if (show) row.querySelector('[data-m-out]').innerHTML = res.gain === null
-            ? `Investi ${money(res.invested)} · prix indisponible`
-            : `Investi ${money(res.invested)} · gain <span class="${res.gain < 0 ? 'neg' : 'pos'}">${sign(res.gain)}${money(Math.abs(res.gain))}
-               (${sign(res.gain)}${fmtGainPct.format(Math.abs(res.pct) / 100)})</span>`;
+          if (show) row.querySelector('[data-m-out]').innerHTML = res.value === null ? 'Prix indisponible' : gainText(res);
+        }
+        for (const row of $('month-list').querySelectorAll('[data-month-global]')) {
+          const id = row.dataset.monthGlobal;
+          const a = this.accounts.find((x) => x.id === id);
+          const b = before.accounts[id] || { invested: numOrNull(a.invested) };
+          const value = num(row.querySelector('[data-m=value]'));
+          const gainEl = row.querySelector('[data-m=gain]');
+          const gain = num(gainEl);
+          const res = monthGlobal({ investedBefore: b.invested, contribution: Number(a.monthly_contribution) || 0, value, gain });
+          if (!res || (gainEl.value.trim() !== '' && gain === null)) { out.error = out.error || `${a.name} : valeur ou gain illisible.`; continue; }
+          out.globals.push({ id, res });
+          perAccount[id] = { after: res.value, paid: res.contribution };
+          if (show) row.querySelector('[data-m-out]').innerHTML = gainText(res);
         }
         for (const row of $('month-list').querySelectorAll('[data-month-account]')) {
           const id = row.dataset.monthAccount;
@@ -3271,7 +3521,7 @@
         const s = m.summary;
         const sign = (x) => (x < 0 ? '−' : '+');
         $('month-summary').innerHTML = `Ce mois-ci : <strong>${sign(s.delta)}${money(Math.abs(s.delta))}</strong>, dont ${money(s.paid)} versés
-          et <span class="${s.gains < 0 ? 'neg' : 'pos'}">${sign(s.gains)}${money(Math.abs(s.gains))}</span> de gains/pertes`;
+          et <span class="${s.gains < 0 ? 'neg' : 'pos'}">${sign(s.gains)}${money(Math.abs(s.gains))}</span> de gains / pertes`;
         setMsg($('month-msg'), m.error || '');
         return m;
       },
@@ -3281,14 +3531,12 @@
         if (m.error) return;
         await withBusy(form, async () => {
           try {
-            // 1. Positions : investi (versement compté une fois), valeur Trade Republic, quantité
+            // 1. Positions : investi (versement compté une seule fois), valeur Trade Republic, référence d'indice
             const refs = {};
             for (const { h } of m.holdings) if (h.track_index && !(h.track_index in refs)) refs[h.track_index] = await indexReference(h.track_index);
             await Promise.all(m.holdings.map(({ id, h, res }) => {
               const row = { invested: res.invested, entry_mode: 'tr' };
-              if (h.price_mode === 'auto' || priceMode(h) === 'auto') {
-                if (res.quantity) { row.quantity = res.quantity; row.pru = Math.round(res.invested / res.quantity * 1e6) / 1e6; }
-              } else {
+              if (priceMode(h) === 'saisie') {
                 Object.assign(row, { manual_value: res.value, manual_value_date: isoDate() });
                 if (h.track_index) {
                   const ref = refs[h.track_index];
@@ -3297,20 +3545,22 @@
               }
               return db.update('ep_holdings', id, row);
             }));
-            // 2. Livrets / comptes : nouveau solde
+            // 2. Comptes en global : valeur + investi (reste vide s'il n'est pas encore connu)
+            await Promise.all(m.globals.map(({ id, res }) => db.update('ep_accounts', id, { balance: res.value, invested: res.invested })));
+            // 3. Livrets, comptes courants, PEE : nouveau solde
             await Promise.all(m.accounts.map(({ id, balance }) => db.update('ep_accounts', id, { balance })));
-            // 3. Mois validé (l'état d'avant est conservé pour ne jamais doubler les versements)
+            // 4. Mois validé (l'état d'avant est conservé pour ne jamais doubler les versements)
             const inputs = Object.fromEntries(m.holdings.map(({ id, res }) => [id, { contribution: res.contribution, quantity: res.quantity ?? null }]));
             const record = { details: { ...m.before, inputs }, summary: m.summary };
             if (this.monthClose) await db.update('ep_month_closes', this.monthClose.id, { ...record, updated_at: new Date().toISOString() });
             else await db.insert('ep_month_closes', { month: isoMonth(monthStart()), ...record });
           } catch (err) { return setMsg($('month-msg'), frError(err)); }
           $('month-dialog').close();
-          // 4. Relevé du mois avec les nouvelles valeurs
+          // 5. Relevé du mois avec les nouvelles valeurs
           await this.mount(this.root);
           await this.doSnapshot(null);
           const s = m.summary, sign = (x) => (x < 0 ? '−' : '+');
-          setMsg($('savings-msg'), `Mois validé. Ce mois-ci : ${sign(s.delta)}${money(Math.abs(s.delta))}, dont ${money(s.paid)} versés et ${sign(s.gains)}${money(Math.abs(s.gains))} de gains/pertes.`, 'ok');
+          setMsg($('savings-msg'), `Mois validé. Ce mois-ci : ${sign(s.delta)}${money(Math.abs(s.delta))}, dont ${money(s.paid)} versés et ${sign(s.gains)}${money(Math.abs(s.gains))} de gains / pertes.`, 'ok');
         });
       },
 
@@ -3396,12 +3646,40 @@
     $('account-form').addEventListener('submit', (e) => { e.preventDefault(); Savings.save(e.target); });
     $('acc-cancel').addEventListener('click', () => $('account-dialog').close());
     $('acc-delete').addEventListener('click', () => Savings.remove());
+    document.querySelectorAll('[data-acc-tracking]').forEach((b) => b.addEventListener('click', () => Savings.setFormTracking(b.dataset.accTracking)));
+    $('acc-positions').addEventListener('click', (e) => {
+      const ed = e.target.closest('[data-pos-edit]'), rm = e.target.closest('[data-pos-remove]');
+      if (ed) { $('account-dialog').close(); Savings.openHolding(ed.dataset.posEdit); }
+      if (rm) Savings.removePosition(rm.dataset.posRemove);
+    });
+    $('acc-add-position').addEventListener('click', () => {
+      const acc = Savings.editing;
+      $('account-dialog').close();
+      Savings.openHolding(null, acc.id);
+    });
+    // Aides « ? » (vocabulaire simple)
+    const HELP = {
+      tracking: ['Suivi du compte', 'Global : tu recopies chaque mois la valeur totale et le gain du compte, comme dans Trade Republic. '
+        + 'Par positions : tu détailles chaque ETF ou crypto. Tu peux changer à tout moment : les positions sont gardées.'],
+      invested: ['Investi', 'L’argent que tu as versé sur ce compte, sans les gains. Gain = valeur − investi. '
+        + 'Laisse vide si tu ne le connais pas : la prochaine mise à jour le calculera à partir du gain affiché par Trade Republic.'],
+      pru: ['PRU', 'Prix de revient unitaire : le prix moyen payé pour une part, affiché par Trade Republic. Investi = quantité × PRU.'],
+      capitalisant: ['Capitalisant ou distribuant', 'Capitalisant : les dividendes sont réinvestis automatiquement dans l’ETF (le plus courant). '
+        + 'Distribuant : les dividendes te sont versés.'],
+    };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('.help[data-help]');
+      if (!b) return;
+      e.preventDefault();
+      const [title, text] = HELP[b.dataset.help] || ['Aide', ''];
+      notify(text, title);
+    });
     $('snap-form').addEventListener('submit', (e) => { e.preventDefault(); Savings.saveSnap(e.target); });
     function syncHoldingForm() {
       const type = $('hold-type').value, auto = $('hold-mode').value === 'auto', etf = type === 'etf';
       const dist = etf && $('hold-distribution').value === 'distribuant';
       $('hold-symbol-hint').textContent = !auto
-        ? 'Tu recopies la valeur affichée dans Trade Republic ; « Relever les soldes » te proposera de la mettre à jour.'
+        ? 'Tu recopies la valeur affichée dans Trade Republic ; « Mettre à jour » te la redemandera chaque mois.'
         : type === 'crypto' ? 'Prix CoinGecko : identifiant comme bitcoin, ethereum, solana.'
         : 'Option secondaire : prix Twelve Data (clé dans Réglages). L’offre gratuite ne couvre pas la plupart des ETF européens.';
       $('hold-manual-box').hidden = auto;
@@ -3538,7 +3816,7 @@
       // Compte à positions : ses versements sont ceux programmés sur chaque position
       const autos = { epargne: sumBy(accounts.filter((a) => a.type !== 'courant'), (a) => {
         const hs = holdings.filter((h) => h.account_id === a.id);
-        return hs.length ? sumBy(hs, (h) => h.monthly_contribution) : a.monthly_contribution;
+        return hs.length && trackingOf(a, true) === 'positions' ? sumBy(hs, (h) => h.monthly_contribution) : a.monthly_contribution;
       }) };
       if (perso) {
         autos.virement_commun = sumBy(myContribution, (i) => i.amount);
@@ -5159,13 +5437,13 @@
         const share = commonShare() / 100;
         const partner = (state.members.find((m) => m.user_id !== state.user.id) || {}).first_name || 'le foyer';
 
-        // Rappel « Relever les soldes » : comptes sans relevé ce mois-ci, par espace
+        // Rappel « Mettre à jour » : comptes sans relevé ce mois-ci, par espace
         const thisMonth = isoMonth(now);
         const done = new Set(snapshots.filter((sn) => sn.month === thisMonth).map((sn) => sn.account_id));
         const reminders = [['perso', 'Mon patrimoine', mine], ['commun', 'le compte commun', common]].map(([sp, label, list]) => {
           const missing = list.filter((a) => !done.has(a.id)).length;
           return missing ? `<li class="warn">Relevé de ${fmtMonth.format(now)} pas encore fait pour <strong>${label}</strong>
-            (${missing} compte${missing > 1 ? 's' : ''}).<button type="button" class="link-btn" data-go="${sp}:epargne">Relever les soldes</button></li>` : '';
+            (${missing} compte${missing > 1 ? 's' : ''}).<button type="button" class="link-btn" data-go="${sp}:epargne">Mettre à jour</button></li>` : '';
         }).join('');
 
         // Un bloc : comptes (badge Privé / Commun), projection, mois en cours
